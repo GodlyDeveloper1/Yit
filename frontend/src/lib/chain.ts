@@ -79,5 +79,7 @@ export function friendlyError(e: unknown): string {
   if (/user (declined|rejected)|cancel/i.test(msg)) return "You declined the request in your wallet.";
   if (/insufficient|not enough|UTxO Balance/i.test(msg)) return "Your wallet doesn't have enough tADA for this.";
   if (/collateral/i.test(msg)) return "Set collateral in your wallet (5 tADA) and try again.";
+  if (/ledger refused|BadInputs|already spent|Unknown transaction input/i.test(msg))
+    return "Your previous transaction is still settling. Wait about 30 seconds, refresh, and try again.";
   return msg.length > 260 ? `${msg.slice(0, 260)}…` : msg;
 }
