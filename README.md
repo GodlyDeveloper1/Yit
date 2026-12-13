@@ -43,12 +43,17 @@ Full spec: [`spec/recur.md`](spec/recur.md) · Security model: [`SECURITY.md`](S
 
 | Item | Value |
 |---|---|
-| Recur script address | `TBD` |
-| Subscription NFT policy id (= script hash) | `TBD` |
-| contracts-library Settings NFT policy id | `TBD` |
-| Settings address | `TBD` |
-| Settings launch tx | `TBD` |
-| Fee key hash / min fee | `TBD` / 50 bps |
+| Recur script address | [`addr_test1wp7nkzq0tu98hz9fgt9ge7nh4raxxlsrhp2tpv2rwfndulg5l74ew`](https://preprod.cardanoscan.io/address/addr_test1wp7nkzq0tu98hz9fgt9ge7nh4raxxlsrhp2tpv2rwfndulg5l74ew) |
+| Subscription NFT policy id (= Recur script hash) | [`7d3b080f5f0a7b88a942ca8cfa77a8fa637e03b854b0b1437266de7d`](https://preprod.cardanoscan.io/tokenPolicy/7d3b080f5f0a7b88a942ca8cfa77a8fa637e03b854b0b1437266de7d) |
+| contracts-library Settings NFT policy id | [`f74ba246d68d18a25168031ea4e621fe201986061c8f2644eda6e8e6`](https://preprod.cardanoscan.io/tokenPolicy/f74ba246d68d18a25168031ea4e621fe201986061c8f2644eda6e8e6) |
+| Settings address | `addr_test1wrm5hgjx66x33gj3dqp3af8xy8lzqxvxqcwg7fjyaknw3es2wvd77` |
+| Settings launch tx | [`fc876b623804cffb548fa3a70c7b563315874d73fd7b3a7429d71eddc43ed4c4`](https://preprod.cardanoscan.io/transaction/fc876b623804cffb548fa3a70c7b563315874d73fd7b3a7429d71eddc43ed4c4) |
+| Fee key hash / min fee | `3bd234ce1af3faee6276474b1b401bb5d40336d2b569822aa4391bcd` / 50 bps |
+
+All values are also in [`frontend/src/deployment.json`](frontend/src/deployment.json). The
+Recur validator is parameterised (Settings NFT, fee key, min fee), so its
+address and policy id are derived from these values; no separate script
+deployment transaction is needed.
 
 Live data: the app's **/proof** page reads every subscription and protocol
 transaction from preprod.

@@ -1,6 +1,15 @@
 {
   "network": "preprod",
-  "settings": null,
-  "feeKeyHash": null,
+  "settings": {
+    "seedUtxo": {
+      "txHash": "9fcbfda7e65abbe0cac655156de88e36a0657c25fb4c03ee5667772128e432d5",
+      "outputIndex": 0
+    },
+    "authKeyHash": "3bd234ce1af3faee6276474b1b401bb5d40336d2b569822aa4391bcd",
+    "applyDelay": 0
+  },
+  "settingsLaunchTx": "fc876b623804cffb548fa3a70c7b563315874d73fd7b3a7429d71eddc43ed4c4",
+  "feeKeyHash": "3bd234ce1af3faee6276474b1b401bb5d40336d2b569822aa4391bcd",
+  "feeAddress": "addr_test1qqaaydxwrtel4mnzwer5kx6qrw6agqek626knq325su3hnwvt9z6nwwrjekg3wvmta9alp3ue70w4j5s6l3ysqsu7v9sphhcv9",
   "minFeeBps": 50
 }
