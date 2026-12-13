@@ -1,0 +1,16 @@
+# Recur
+
+> Recurring pull payments (subscriptions) on Cardano. A subscriber locks ADA with fixed terms; the merchant can collect a fixed amount once per period; the subscriber can cancel any time. Enforced by one Aiken validator plus a subscription NFT. Network: preprod.
+
+## Docs
+- [Agent skill](/agents.md): how an AI agent subscribes, tops up, cancels and collects with the SDK
+- [Docs](/docs): script address, NFT policy id, datum and SDK calls
+- [Security](/security): every validator rule, how it's enforced, and the test that covers it
+- [Live proof](/proof): live subscriptions and protocol transactions read from chain
+- [Pricing](/pricing): free for subscribers; 0.5% per collection for merchants (min 1 ADA, max 25 ADA)
+
+## Source
+- [GitHub](https://github.com/GodlyDeveloper1/Yit): on-chain (Aiken), off-chain SDK (MeshJS), web app, tests
+
+## Company
+- Diaguren Labs, Lagos. godlydeveloper1@gmail.com, X @DiagurenDev

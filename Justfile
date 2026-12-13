@@ -49,3 +49,10 @@ clean:
     just -f devnet/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'
+
+# --- Web app (preprod) ---
+# One command: builds the validator + SDK, installs and starts the web app on
+# http://localhost:5173. Put your Blockfrost/Koios key in frontend/.env first
+# (copy frontend/.env.example).
+app: build
+    @cd frontend && if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi && npm run dev

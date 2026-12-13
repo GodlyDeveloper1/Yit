@@ -23,3 +23,7 @@ off-chain/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# Web app
+frontend/.env
+devnet/.yaci-devnet.log

@@ -1,0 +1,6 @@
+{
+  "network": "preprod",
+  "settings": null,
+  "feeKeyHash": null,
+  "minFeeBps": 50
+}
