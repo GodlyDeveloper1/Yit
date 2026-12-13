@@ -43,7 +43,7 @@ export default function AppPage() {
       ) : tab === "subscribe" ? (
         <SubscribeForm onDone={load} />
       ) : tab === "merchant" ? (
-        <Merchant subs={(subs ?? []).filter((s) => s.terms.merchant === keyHash)} now={now} reload={load} />
+        <Merchant subs={(subs ?? []).filter((s) => s.terms.merchant === keyHash)} others={(subs ?? []).filter((s) => s.terms.merchant !== keyHash)} now={now} reload={load} />
       ) : (
         <Subscriber subs={(subs ?? []).filter((s) => s.terms.subscriber === keyHash)} now={now} reload={load} />
       )}
@@ -87,7 +87,7 @@ function SubscribeForm({ onDone, preset }: { onDone: () => void; preset?: { merc
 }
 export { SubscribeForm };
 
-function Merchant({ subs, now, reload }: { subs: Subscription[]; now: number; reload: () => void }) {
+function Merchant({ subs, others, now, reload }: { subs: Subscription[]; others: Subscription[]; now: number; reload: () => void }) {
   const { api, address } = useWallet();
   const tx = useTx();
   const [name, setName] = useState("Pro plan");
@@ -95,7 +95,8 @@ function Merchant({ subs, now, reload }: { subs: Subscription[]; now: number; re
   const [period, setPeriod] = useState(PERIODS[0].ms);
   const link = address ? `${location.origin}/pay/${encodePlan({ m: address, a: amount, p: period, n: name })}` : "";
   const due = subs.filter((s) => s.terms.nextCollect <= now && s.lovelace - s.terms.amount >= MIN_RESERVE);
-  const collect = (s: Subscription) => tx.run("Collecting", () => recur(api!)!.collect(s, Date.now()), () => setTimeout(reload, 25_000));
+  const collect = (s: Subscription) => tx.run("Collecting", () => recur(api!)!.collect(s, Date.now(), knownAddress(s.terms.merchant)), () => setTimeout(reload, 25_000));
+  const keeperDue = others.filter((s) => s.terms.nextCollect <= now && s.lovelace - s.terms.amount >= MIN_RESERVE);
   const mrr = subs.reduce((t, s) => t + Number(s.terms.amount) * (2_592_000_000 / s.terms.period), 0);
   return (
     <>
@@ -143,8 +144,28 @@ function Merchant({ subs, now, reload }: { subs: Subscription[]; now: number; re
           </tbody></table>
         )}
       </div>
+      <div className="card" style={{ marginTop: 24 }}>
+        <h3 style={{ marginTop: 0 }}>Due across the protocol</h3>
+        <p>Collection is permissionless: anyone can run it (a keeper), and the money can only go to that subscription's merchant and the fee address.</p>
+        {keeperDue.length === 0 ? <div className="empty" style={{ marginTop: 12 }}>Nothing due right now.</div> : (
+          <table><thead><tr><th>Subscription</th><th>Merchant</th><th>Amount</th><th>Balance</th><th /></tr></thead><tbody>
+            {keeperDue.map((s) => (
+              <tr key={s.id}><td className="mono">{short(s.id, 6)}</td><td className="mono">{short(s.terms.merchant, 6)}</td><td className="mono">{ada(s.terms.amount)} ADA</td><td className="mono">{ada(s.lovelace)}</td>
+                <td style={{ textAlign: "right" }}><button className="btn primary" disabled={!!tx.busy} onClick={() => collect(s)}>Collect for merchant</button></td></tr>
+            ))}
+          </tbody></table>
+        )}
+      </div>
     </>
   );
+}
+
+/** Merchant addresses seen in checkout links, so keeper payouts land on the merchant's full wallet address. */
+export function rememberAddress(keyHash: string, address: string) {
+  try { localStorage.setItem(`recur.addr.${keyHash}`, address); } catch { /* storage unavailable */ }
+}
+function knownAddress(keyHash: string): string | undefined {
+  try { return localStorage.getItem(`recur.addr.${keyHash}`) ?? undefined; } catch { return undefined; }
 }
 
 function Subscriber({ subs, now, reload }: { subs: Subscription[]; now: number; reload: () => void }) {

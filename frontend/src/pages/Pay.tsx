@@ -8,6 +8,7 @@ import { TxStatus } from "../components/TxStatus";
 import { WalletButton } from "../components/Layout";
 import { ada, decodePlan, periodLabel, recur, short } from "../lib/chain";
 import { useTx } from "../lib/useTx";
+import { rememberAddress } from "./AppPage";
 import { useWallet } from "../lib/wallet";
 
 export default function Pay() {
@@ -42,7 +43,7 @@ export default function Pay() {
         </ul>
         {!api ? <WalletButton /> : (
           <button className="btn primary" style={{ width: "100%", justifyContent: "center" }} disabled={!!tx.busy || !!tx.txHash}
-            onClick={() => tx.run("Subscribing", async () => (await recur(api)!.subscribe({ merchant: keyHashOf(plan.m), amount, period: plan.p, firstCollect: Date.now(), deposit })).built)}>
+            onClick={() => tx.run("Subscribing", async () => { rememberAddress(keyHashOf(plan.m), plan.m); return (await recur(api)!.subscribe({ merchant: keyHashOf(plan.m), amount, period: plan.p, firstCollect: Date.now(), deposit })).built; })}>
             {tx.txHash ? "Subscribed" : `Subscribe · lock ${ada(deposit)} ADA`}
           </button>
         )}
