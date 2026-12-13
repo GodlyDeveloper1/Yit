@@ -55,6 +55,16 @@ Recur validator is parameterised (Settings NFT, fee key, min fee), so its
 address and policy id are derived from these values; no separate script
 deployment transaction is needed.
 
+### Real preprod activity
+
+| What | Transaction |
+|---|---|
+| Launch contracts-library Settings (pause switch) | [`fc876b62…c4c4`](https://preprod.cardanoscan.io/transaction/fc876b623804cffb548fa3a70c7b563315874d73fd7b3a7429d71eddc43ed4c4) |
+| Subscribe: "Pro plan", 5 ADA / period, 17 ADA locked | [`cd9fd16c…2847`](https://preprod.cardanoscan.io/transaction/cd9fd16c43944846f58a685c18544416a85e7f72318d22432ced6fe9cbdb2847) |
+| Collect #1: merchant +4 ADA, fee +1 ADA, 12 ADA stays | [`795afecf…5808`](https://preprod.cardanoscan.io/transaction/795afecf6c26f5d4b84a17126554c8deba9646eb0a108d40e00686bc951c5808) |
+| Collect #2 (next period): merchant +4 ADA, fee +1 ADA, 7 ADA stays | [`b634398c…3bea`](https://preprod.cardanoscan.io/transaction/b634398c978c78954ad09907e48433e0ec038c56984dfa1e2b4d9b4a4c9f3bea) |
+| Subscribe via checkout link: "Agent API access", 2 ADA / period | [`0fa3fca7…8778`](https://preprod.cardanoscan.io/transaction/0fa3fca7548a4c96afbe3e1ffe2e339d50fc3192190e1651ad3f76a8bb768778) |
+
 Live data: the app's **/proof** page reads every subscription and protocol
 transaction from preprod.
 
