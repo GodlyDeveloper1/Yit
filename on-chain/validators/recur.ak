@@ -741,3 +741,13 @@ test fee_is_clamped() {
     fee_for(100_000_000_000, 50) == 25_000_000,
   }
 }
+
+test token_name_vector() {
+  // Same vector as off-chain/src/contract.test.ts.
+  token_name_for(
+    OutputReference {
+      transaction_id: #"0000000000000000000000000000000000000000000000000000000000000000",
+      output_index: 0,
+    },
+  ) == #"489cfecfec6eb8710b4fde13ef6344e814ad4a2c0d65af7b90c6e165"
+}

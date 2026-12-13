@@ -1,73 +1,85 @@
+import { deserializeAddress } from "@meshsdk/core";
 import { describe, expect, it } from "vitest";
 
 import {
-  getBundledValidators,
-  GiftCardContract,
+  decodeTerms,
+  enterpriseAddress,
+  feeFor,
   hasBundledBlueprint,
-  type SettingsRef,
+  recurScript,
+  type RecurParams,
+  type Terms,
+  termsToData,
+  tokenNameFor,
 } from "./contract.js";
 import { settingsRefFor } from "./settings.js";
 
-// The blueprint is bundled before tests run (the npm "pretest" hook calls
-// scripts/bundle-blueprint.mjs), so these run only once the on-chain component
-// has been built. They need no wallet or network — script parameterisation and
-// address derivation are pure.
-const bundled = hasBundledBlueprint();
+const ZERO = "00".repeat(32);
 
-// A throwaway seed UTxO — script derivation is pure, so any well-formed
-// reference works for an offline test.
-const SEED_UTXO = {
-  txHash: "0000000000000000000000000000000000000000000000000000000000000000",
-  outputIndex: 0,
-};
-
-function settingsRef(outputIndex: number): SettingsRef {
-  return settingsRefFor(
-    {
-      seedUtxo: { ...SEED_UTXO, outputIndex },
-      authKeyHash: "00000000000000000000000000000000000000000000000000000000",
-      applyDelay: 0,
-    },
-    0,
-  );
+function params(minFeeBps = 50): RecurParams {
+  return {
+    settings: settingsRefFor(
+      { seedUtxo: { txHash: ZERO, outputIndex: 0 }, authKeyHash: "00".repeat(28), applyDelay: 0 },
+      0,
+    ),
+    feeKeyHash: "fe".repeat(28),
+    minFeeBps,
+  };
 }
 
-function offlineContract(settings: SettingsRef): GiftCardContract {
-  return new GiftCardContract({
-    // Pure derivation does not touch these; cast for the offline test.
-    provider: undefined as never,
-    wallet: undefined as never,
-    network: "preview",
-    settings,
+describe("fee schedule (matches recur.ak fee_for)", () => {
+  it("clamps to [1 ADA, 25 ADA]", () => {
+    expect(feeFor(10_000_000n, 50)).toBe(1_000_000n);
+    expect(feeFor(1_000_000_000n, 50)).toBe(5_000_000n);
+    expect(feeFor(100_000_000_000n, 50)).toBe(25_000_000n);
   });
-}
+});
 
-describe("GiftCard off-chain", () => {
-  it.runIf(bundled)("bundles both validators from the blueprint", () => {
-    const { giftCard, redeem } = getBundledValidators();
-    expect(giftCard.length).toBeGreaterThan(0);
-    expect(redeem.length).toBeGreaterThan(0);
+describe("subscription NFT name (matches recur.ak token_name_for)", () => {
+  it("is blake2b_224 of index byte ++ tx id", () => {
+    // Same vector as the on-chain test `token_name_vector`.
+    expect(tokenNameFor({ txHash: ZERO, outputIndex: 0 })).toBe(
+      "489cfecfec6eb8710b4fde13ef6344e814ad4a2c0d65af7b90c6e165",
+    );
   });
+  it("differs per output index", () => {
+    expect(tokenNameFor({ txHash: ZERO, outputIndex: 1 })).not.toBe(
+      tokenNameFor({ txHash: ZERO, outputIndex: 0 }),
+    );
+  });
+});
 
-  it.runIf(bundled)(
-    "derives a policy id and redeem address from the bundled blueprint",
-    () => {
-      const scripts = offlineContract(settingsRef(0)).getScripts("hello world", SEED_UTXO);
+describe("datum round trip", () => {
+  it("encodes and decodes the terms", async () => {
+    const t: Terms = {
+      subscriber: "5b".repeat(28),
+      merchant: "3e".repeat(28),
+      amount: 10_000_000n,
+      period: 2_592_000_000,
+      nextCollect: 1_700_000_000_000,
+      feeKeyHash: "fe".repeat(28),
+      feeBps: 50,
+    };
+    const { serializeData } = await import("@meshsdk/core");
+    const cbor = serializeData(termsToData(t));
+    expect(decodeTerms(cbor)).toEqual(t);
+  });
+});
 
-      // Policy id is a 28-byte blake2b-224 hash → 56 hex chars.
-      expect(scripts.policyId).toMatch(/^[0-9a-f]{56}$/);
-      // Preview/preprod script addresses are bech32 with the `addr_test` HRP.
-      expect(scripts.redeemAddress.startsWith("addr_test")).toBe(true);
-      // The asset unit is policy id + hex token name ("hello world").
-      expect(scripts.unit).toBe(scripts.policyId + "68656c6c6f20776f726c64");
-    },
-  );
+describe("enterprise address", () => {
+  it("round-trips the key hash on testnet", () => {
+    const kh = "3e".repeat(28);
+    const addr = enterpriseAddress(kh, 0);
+    expect(addr.startsWith("addr_test1v")).toBe(true);
+    expect(deserializeAddress(addr).pubKeyHash).toBe(kh);
+  });
+});
 
-  it.runIf(bundled)("binds the redeem address to the Settings instance", () => {
-    const a = offlineContract(settingsRef(0)).getScripts("hello world", SEED_UTXO);
-    const b = offlineContract(settingsRef(1)).getScripts("hello world", SEED_UTXO);
-    // Same mint policy, different redeem script: the settings are a parameter.
-    expect(b.policyId).toBe(a.policyId);
-    expect(b.redeemAddress).not.toBe(a.redeemAddress);
+(hasBundledBlueprint() ? describe : describe.skip)("script derivation", () => {
+  it("is deterministic and bound to its parameters", () => {
+    const a = recurScript(params());
+    expect(recurScript(params()).policyId).toBe(a.policyId);
+    expect(a.policyId).toMatch(/^[0-9a-f]{56}$/);
+    expect(recurScript(params(100)).policyId).not.toBe(a.policyId);
   });
 });
