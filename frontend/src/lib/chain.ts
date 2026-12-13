@@ -18,7 +18,9 @@ export type Provider = BlockfrostProvider | KoiosProvider;
 let _provider: Provider | null = null;
 export function provider(): Provider {
   if (!_provider) {
-    _provider = bfKey ? new BlockfrostProvider(bfKey) : new KoiosProvider("preprod", koiosToken || undefined);
+    _provider = bfKey
+      ? new BlockfrostProvider(bfKey)
+      : new KoiosProvider(`${window.location.origin}/koios/api/v1`, koiosToken);
   }
   return _provider;
 }

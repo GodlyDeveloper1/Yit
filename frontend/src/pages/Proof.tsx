@@ -9,7 +9,7 @@ const koiosToken = (import.meta.env.VITE_KOIOS_TOKEN ?? "").trim();
 
 /** Recent txs at an address via the Koios REST API (no key needed). */
 async function koiosTxs(address: string): Promise<TxRow[]> {
-  const res = await fetch("https://preprod.koios.rest/api/v1/address_txs", {
+  const res = await fetch(`${window.location.origin}/koios/api/v1/address_txs`, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json", ...(koiosToken ? { authorization: `Bearer ${koiosToken}` } : {}) },
     body: JSON.stringify({ _addresses: [address] }),
