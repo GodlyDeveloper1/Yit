@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Bricolage Grotesque", sans-serif; color: #f1f1ec; background: #0a0a0c; }
+.s { width: 1280px; height: 720px; padding: 64px 80px; position: relative; overflow: hidden; page-break-after: always; background: #0a0a0c;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M64 0H0v64' fill='none' stroke='%23ffffff' stroke-opacity='.04'/%3E%3C/svg%3E"); }
+.k { font: 600 15px "JetBrains Mono", "DejaVu Sans Mono", monospace; color: #c8ff3d; letter-spacing: .12em; text-transform: uppercase; }
+h1 { font-size: 92px; line-height: .92; letter-spacing: -.045em; margin: 22px 0; font-weight: 800; }
+h2 { font-size: 58px; line-height: 1; letter-spacing: -.035em; margin: 18px 0 28px; font-weight: 800; max-width: 1000px; }
+p, li { font-size: 22px; color: #c9c9c3; line-height: 1.45; }
+em { font-style: normal; color: #c8ff3d; }
+.g { display: grid; gap: 18px; } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3,1fr); } .g4 { grid-template-columns: repeat(4,1fr); }
+.c { background: #121216; border: 1px solid #26262d; border-radius: 18px; padding: 24px; }
+.c b { display: block; font-size: 24px; margin-bottom: 6px; letter-spacing: -.02em; }
+.c span { color: #8b8b94; font-size: 18px; line-height: 1.4; display: block; }
+.n { font: 600 52px "JetBrains Mono", "DejaVu Sans Mono", monospace; letter-spacing: -.04em; }
+.foot { position: absolute; bottom: 34px; left: 80px; right: 80px; display: flex; justify-content: space-between; font: 14px "JetBrains Mono", "DejaVu Sans Mono", monospace; color: #8b8b94; }
+.ring { position: absolute; right: -140px; top: 60px; width: 640px; height: 640px; border-radius: 50%; border: 2px solid #26262d; }
+.ring::after { content: ""; position: absolute; inset: 90px; border-radius: 50%; border: 2px dashed #3a3a44; }
+.dot { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #c8ff3d; }
+table { width: 100%; border-collapse: collapse; font-size: 20px; }
+td, th { padding: 13px 12px; border-bottom: 1px solid #26262d; text-align: left; }
+th { color: #8b8b94; font: 600 14px "JetBrains Mono", "DejaVu Sans Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.sig { display: grid; grid-template-columns: repeat(12,1fr); gap: 10px; margin-top: 34px; }
+.sig div { height: 96px; border: 2px solid #ff5c39; border-radius: 12px; display: grid; place-items: center; font: 600 15px "JetBrains Mono", "DejaVu Sans Mono", monospace; color: #ff5c39; }
+</style></head><body>
+
+<div class="s"><div class="ring"></div><div class="dot" style="right:470px;top:120px"></div><div class="dot" style="right:-10px;top:360px;background:#3a3a44"></div>
+<span class="k">Cardano DevX Hackathon · Diaguren Labs</span>
+<h1>Recur.<br>Subscriptions,<br><em>finally</em> on Cardano.</h1>
+<p style="max-width:620px">Recurring pull payments: lock once, the merchant collects each period, cancel any time. Enforced by one Aiken validator.</p>
+<div class="foot"><span>github.com/GodlyDeveloper1/Yit</span><span>Live on preprod</span></div></div>
+
+<div class="s"><span class="k">Problem</span>
+<h2>Cardano can't do subscriptions. Every month, a new signature.</h2>
+<p style="max-width:1000px">There is no recurring "pull" payment on Cardano. A merchant can't charge you next month; you have to sign again, every period, forever. So SaaS billing, salaries, memberships and AI agents paying for tools don't run on Cardano. They run on cards.</p>
+<div class="sig"><div>JAN</div><div>FEB</div><div>MAR</div><div>APR</div><div>MAY</div><div>JUN</div><div>JUL</div><div>AUG</div><div>SEP</div><div>OCT</div><div>NOV</div><div>DEC</div></div>
+<p style="font:15px 'JetBrains Mono';color:#8b8b94;margin-top:14px">12 manual approvals a year, per subscription.</p></div>
+
+<div class="s"><span class="k">Solution</span>
+<h2>Sign once. The chain enforces the rest.</h2>
+<div class="g g4">
+<div class="c"><b>Subscribe</b><span>Lock ADA with terms (amount, period, merchant) and mint a subscription NFT.</span></div>
+<div class="c"><b>Collect</b><span>Once per period, exactly the amount, to the merchant. Anyone can trigger it.</span></div>
+<div class="c"><b>Top up</b><span>Add funds any time. Terms can't change.</span></div>
+<div class="c"><b>Cancel</b><span>Subscriber takes the remainder back, even while the protocol is paused.</span></div>
+</div>
+<p style="margin-top:30px">Merchants share a checkout link (<em>/pay/&lt;plan&gt;</em>): customers subscribe in two clicks. AI agents get a <em>hard per-period cap</em> on chain, so they can pay for APIs without a human signing every month.</p></div>
+
+<div class="s"><span class="k">Built with the required stack</span>
+<h2>cardano-init · Aiken · MeshJS · Yaci · contracts-library</h2>
+<div class="g g3">
+<div class="c"><div class="n">42</div><span>on-chain checks: every listed attack (early/double/over-collect, wrong merchant, datum tampering, value stealing, cancel by non-subscriber, fee too low/absent) plus spoofing and forged NFTs</span></div>
+<div class="c"><div class="n">1</div><span>devnet end-to-end lifecycle on Yaci: Settings launch, subscribe, collect, attacks rejected, top up, pause, cancel</span></div>
+<div class="c"><div class="n">0</div><span>private keys in code or terminal. Every preprod tx is signed in a browser wallet (Eternl, Lace, Nami, Typhon)</span></div>
+</div>
+<p style="margin-top:26px">The protocol pause switch is IOG's contracts-library <em>Settings</em>, read as a reference input. It can stop new subscriptions and collections, never trap funds.</p></div>
+
+<div class="s"><span class="k">Who pays · revenue model</span>
+<h2>Free for subscribers. 0.5% per collection for merchants.</h2>
+<div class="g g2" style="gap:30px">
+<div><table><tr><th>Fee rule</th><th>Value</th></tr>
+<tr><td>Rate</td><td>0.5% of each collection</td></tr><tr><td>Minimum</td><td>1 ADA</td></tr><tr><td>Cap</td><td>25 ADA</td></tr><tr><td>Subscribers</td><td>Free</td></tr></table>
+<p style="font-size:17px;color:#8b8b94;margin-top:16px">Enforced by the validator: fee address and rate are fixed in each subscription's terms.</p></div>
+<div><table><tr><th>Mainnet target (illustrative)</th><th>Year 1</th></tr>
+<tr><td>Merchants</td><td>300</td></tr><tr><td>Subscribers per merchant</td><td>100</td></tr><tr><td>Collections / month</td><td>30,000</td></tr><tr><td>Avg fee per collection</td><td>1.2 ADA</td></tr><tr><td><b>Protocol revenue</b></td><td><b class="n" style="font-size:28px;color:#c8ff3d">36,000 ADA / mo</b></td></tr></table>
+<p style="font-size:15px;color:#8b8b94;margin-top:12px">Assumptions, not results. Mix: mostly monthly plans of 20–100 ADA (fee hits the 1 ADA minimum) plus some larger B2B plans.</p></div></div></div>
+
+<div class="s"><span class="k">Market</span>
+<h2>Everyone who bills on a schedule.</h2>
+<div class="g g4">
+<div class="c"><b>Cardano dApps</b><span>Premium tiers, API access, node and indexer services, DEX pro tools.</span></div>
+<div class="c"><b>SaaS</b><span>Global software sold in ADA without card processors or chargebacks.</span></div>
+<div class="c"><b>DAOs</b><span>Contributor stipends, recurring grants, payroll with an on-chain audit trail.</span></div>
+<div class="c"><b>AI agents</b><span>Agents paying per period for data, inference and tools, under an on-chain cap.</span></div>
+</div>
+<p style="margin-top:30px">Also creators, memberships, newsletters and clubs. Built for users everywhere, not one region.</p></div>
+
+<div class="s"><span class="k">Competition</span>
+<h2>Nothing native on Cardano.</h2>
+<table><tr><th></th><th>Recur</th><th>Manual payments</th><th>Stripe (off-chain)</th></tr>
+<tr><td>Recurring pull</td><td><em>Yes</em></td><td>No: sign every time</td><td>Yes</td></tr>
+<tr><td>Self-custody</td><td><em>Yes</em></td><td>Yes</td><td>No</td></tr>
+<tr><td>Cancel any time, on chain</td><td><em>Yes</em></td><td>n/a</td><td>Merchant-controlled</td></tr>
+<tr><td>Agent spending cap</td><td><em>On chain</em></td><td>No</td><td>Card limits</td></tr>
+<tr><td>Global, no bank account</td><td><em>Yes</em></td><td>Yes</td><td>Country-dependent</td></tr>
+<tr><td>Fee</td><td>0.5% (1–25 ADA)</td><td>Network fee only</td><td>Card processing fees (~3%)</td></tr></table></div>
+
+<div class="s"><span class="k">Roadmap to mainnet</span>
+<h2>From preprod to production.</h2>
+<div class="g g4">
+<div class="c"><b>Q1 2027</b><span>Independent audit. Keeper bot service. Stablecoin plans (USDM/iUSD).</span></div>
+<div class="c"><b>Q2 2027</b><span>Mainnet launch. Merchant SDK + webhooks. Agent toolkits (MCP server).</span></div>
+<div class="c"><b>Q3 2027</b><span>Usage-based and tiered plans. Payroll and DAO grant templates.</span></div>
+<div class="c"><b>Q4 2027</b><span>Settings governance via DAO. Integrations with wallets and dApp storefronts.</span></div>
+</div>
+<p style="margin-top:30px">Team: <b>Oladokun Olumide</b> (lead developer) · <b>Diaguren Labs</b>, Lagos (RC 9187158). godlydeveloper1@gmail.com · X @DiagurenDev</p>
+<div class="foot"><span>Recur — subscriptions on Cardano</span><span>github.com/GodlyDeveloper1/Yit</span></div></div>
+</body></html>
