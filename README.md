@@ -67,7 +67,7 @@ just test    # 42 on-chain checks, off-chain unit tests, devnet end-to-end test
 **Web app (preprod), one command:**
 
 ```bash
-cp frontend/.env.example frontend/.env   # add your Blockfrost preprod key (or leave empty for Koios)
+cp frontend/.env.example frontend/.env   # optional: Koios token or Blockfrost key; empty = Koios public API
 just app                                 # http://localhost:5173
 ```
 

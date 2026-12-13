@@ -5,6 +5,20 @@ import type { Subscription } from "recur-off-chain";
 import { NotDeployed } from "../components/NotDeployed";
 import { ada, EXPLORER, periodLabel, provider, recur, short, usingBlockfrost } from "../lib/chain";
 
+const koiosToken = (import.meta.env.VITE_KOIOS_TOKEN ?? "").trim();
+
+/** Recent txs at an address via the Koios REST API (no key needed). */
+async function koiosTxs(address: string): Promise<TxRow[]> {
+  const res = await fetch("https://preprod.koios.rest/api/v1/address_txs", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json", ...(koiosToken ? { authorization: `Bearer ${koiosToken}` } : {}) },
+    body: JSON.stringify({ _addresses: [address] }),
+  });
+  if (!res.ok) throw new Error(`Koios ${res.status}`);
+  const rows = (await res.json()) as TxRow[];
+  return rows.sort((a, b) => b.block_time - a.block_time).slice(0, 25);
+}
+
 type TxRow = { tx_hash: string; block_time: number };
 
 export default function Proof() {
@@ -15,11 +29,10 @@ export default function Proof() {
   useEffect(() => {
     if (!c) return;
     c.list().then(setSubs).catch((e) => setErr(String(e)));
-    if (usingBlockfrost) {
-      (provider() as { get: (p: string) => Promise<TxRow[]> })
-        .get(`addresses/${c.address}/transactions?order=desc&count=25`)
-        .then(setTxs).catch(() => setTxs([]));
-    }
+    const history = usingBlockfrost
+      ? (provider() as { get: (p: string) => Promise<TxRow[]> }).get(`addresses/${c.address}/transactions?order=desc&count=25`)
+      : koiosTxs(c.address);
+    history.then(setTxs).catch(() => setTxs([]));
   }, [c]);
   if (!c) return <div className="wrap page-head"><h1>Live proof</h1><NotDeployed /></div>;
   const locked = subs?.reduce((t, s) => t + s.lovelace, 0n) ?? 0n;
@@ -53,8 +66,7 @@ export default function Proof() {
           <div className="card">
             <h3 style={{ marginTop: 0 }}>Recent protocol transactions</h3>
             <p className="muted" style={{ fontSize: 14 }}>Subscribes, collections, top-ups and cancels touching the script.</p>
-            {!usingBlockfrost ? <div className="empty">Transaction history needs a Blockfrost key (VITE_BLOCKFROST_KEY).</div>
-              : txs === null ? <div className="empty">Loading…</div>
+            {txs === null ? <div className="empty">Loading…</div>
               : txs.length === 0 ? <div className="empty">No transactions yet.</div>
               : <table><thead><tr><th>Transaction</th><th>Time</th><th /></tr></thead><tbody>
                   {txs.map((t) => <tr key={t.tx_hash}><td className="mono">{short(t.tx_hash, 14)}</td><td className="mono muted">{new Date(t.block_time * 1000).toLocaleString()}</td><td style={{ textAlign: "right" }}><a className="btn ghost" href={`${EXPLORER}/tx/${t.tx_hash}`} target="_blank" rel="noreferrer">Explorer <ExternalLink /></a></td></tr>)}
