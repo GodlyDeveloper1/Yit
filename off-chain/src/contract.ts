@@ -54,6 +54,8 @@ export type RecurParams = {
   feeKeyHash: string;
   /** Lowest fee rate a subscription may carry, in basis points. */
   minFeeBps: number;
+  /** Optional full fee address (same payment key) so fees land where wallets show them. */
+  feeAddress?: string;
 };
 
 /** A subscription's terms (the inline datum). Amounts in lovelace, times in POSIX ms. */
@@ -292,14 +294,24 @@ export class RecurContract {
    * Collect one period. Anyone may submit it (merchant, keeper, agent): the
    * payout can only go to the merchant and the fee address.
    */
-  async collect(sub: Subscription, now: number): Promise<BuiltTx> {
+  async collect(sub: Subscription, now: number, merchantAddress?: string): Promise<BuiltTx> {
     const t = sub.terms;
     if (now < t.nextCollect) throw new Error("Not due yet");
     const fee = feeFor(t.amount, t.feeBps);
     const remainder = sub.lovelace - t.amount;
     if (remainder < MIN_RESERVE) throw new Error("Balance too low for another period: top up or cancel");
-    const merchantAddr = this.keyAddress(t.merchant);
-    const feeAddr = this.keyAddress(t.feeKeyHash);
+    // Pay full wallet addresses when we know them (the validator checks the
+    // payment key only); otherwise the key's enterprise address.
+    let merchantAddr = merchantAddress;
+    if (!merchantAddr) {
+      const { changeAddress } = await this.builder.readPayer(this.wallet);
+      merchantAddr = keyHashOf(changeAddress) === t.merchant ? changeAddress : this.keyAddress(t.merchant);
+    }
+    if (keyHashOf(merchantAddr) !== t.merchant) throw new Error("merchantAddress doesn't match the merchant key");
+    const feeAddr =
+      this.params.feeAddress && keyHashOf(this.params.feeAddress) === t.feeKeyHash
+        ? this.params.feeAddress
+        : this.keyAddress(t.feeKeyHash);
     return this.builder.build(
       [
         spend.plutus({

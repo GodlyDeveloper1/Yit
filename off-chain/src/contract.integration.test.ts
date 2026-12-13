@@ -106,6 +106,7 @@ async function lovelaceAt(provider: YaciProvider, address: string): Promise<bigi
       settings: settings.ref,
       feeKeyHash: keyHashOf(feeWallet.address),
       minFeeBps: 50,
+      feeAddress: feeWallet.address,
     };
     const asSubscriber = new RecurContract({ provider, network, wallet: subscriber.w, params });
     const asMerchant = new RecurContract({ provider, network, wallet: merchant.w, params });
@@ -126,19 +127,23 @@ async function lovelaceAt(provider: YaciProvider, address: string): Promise<bigi
     expect(s!.terms.subscriber).toBe(keyHashOf(subscriber.address));
 
     // Collect once: merchant gets 4 ADA, fee address 1 ADA, 15 ADA stays.
+    const merchantBefore = await lovelaceAt(provider, merchant.address);
     const feeBefore = await lovelaceAt(provider, feeWallet.address);
     const c1 = await asMerchant.collect(s!, await chainTime(provider));
     await waitForTx(provider, await send(c1), asSubscriber.address);
     s = await poll(() => asSubscriber.get(sub.id), (x) => x !== undefined && x.lovelace === 15_000_000n);
     expect(s!.terms.nextCollect).toBe(now0 + 60_000);
-    expect(await lovelaceAt(provider, feeWallet.address)).toBe(feeBefore + 1_000_000n);
+    await poll(() => lovelaceAt(provider, feeWallet.address), (v) => v === feeBefore + 1_000_000n);
+    // The merchant paid the tx fee from its own funds and received 4 ADA.
+    await poll(() => lovelaceAt(provider, merchant.address), (v) => v > merchantBefore + 3_000_000n);
 
     // Double collect in the same period: rejected by the validator.
     await expect(asMerchant.collect({ ...s!, terms: { ...s!.terms, nextCollect: now0 } }, await chainTime(provider)))
       .rejects.toThrow();
 
-    // Attacker cannot cancel someone else's subscription.
-    await expect(asAttacker.cancel(s!)).rejects.toThrow();
+    // Attacker cannot cancel someone else's subscription: the tx needs the
+    // subscriber's signature, so signing + submitting it fails.
+    await expect((async () => send(await asAttacker.cancel(s!)))()).rejects.toThrow();
 
     // Anyone can top up; terms are unchanged.
     const t = await asSubscriber.topUp(s!, 10_000_000n);
@@ -159,6 +164,6 @@ async function lovelaceAt(provider: YaciProvider, address: string): Promise<bigi
     const c = await asSubscriber.cancel(s!);
     await waitForTx(provider, await send(c));
     await poll(() => asSubscriber.get(sub.id), (x) => x === undefined);
-    expect(await lovelaceAt(provider, subscriber.address)).toBeGreaterThan(before + 24_000_000n);
+    await poll(() => lovelaceAt(provider, subscriber.address), (v) => v > before + 24_000_000n);
   });
 });

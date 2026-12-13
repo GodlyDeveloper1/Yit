@@ -28,6 +28,7 @@ export type Deployment = {
   network: string;
   settings: SettingsDeployment | null;
   feeKeyHash: string | null;
+  feeAddress?: string | null;
   minFeeBps: number;
 };
 export const DEPLOYMENT = deployment as Deployment;
@@ -35,7 +36,7 @@ export const DEPLOYMENT = deployment as Deployment;
 export function recurParams(): RecurParams | null {
   const d = DEPLOYMENT;
   if (!d.settings || !d.feeKeyHash) return null;
-  return { settings: settingsRefFor(d.settings, 0), feeKeyHash: d.feeKeyHash, minFeeBps: d.minFeeBps };
+  return { settings: settingsRefFor(d.settings, 0), feeKeyHash: d.feeKeyHash, minFeeBps: d.minFeeBps, feeAddress: d.feeAddress ?? undefined };
 }
 
 /** A contract instance. Without a wallet it can only read. */

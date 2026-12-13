@@ -9,7 +9,7 @@ import { useWallet } from "../lib/wallet";
 
 /** One-time deploy: launch the contracts-library Settings from a browser wallet. */
 export default function Admin() {
-  const { api, keyHash } = useWallet();
+  const { api, keyHash, address } = useWallet();
   const tx = useTx();
   const [out, setOut] = useState<string | null>(null);
   const params = recurParams();
@@ -24,7 +24,7 @@ export default function Admin() {
         <div className="card form" style={{ maxWidth: 640 }}>
           <button className="btn primary" disabled={!!tx.busy} onClick={() => tx.run("Launching Settings", async () => {
             const r = await launchSettings({ provider: provider(), wallet: api, network: NETWORK, applyDelay: 0 });
-            setOut(JSON.stringify({ network: "preprod", settings: r.deployment, feeKeyHash: keyHash, minFeeBps: 50 }, null, 2));
+            setOut(JSON.stringify({ network: "preprod", settings: r.deployment, feeKeyHash: keyHash, feeAddress: address, minFeeBps: 50 }, null, 2));
             return r.built;
           })}>Launch Settings on preprod</button>
           <TxStatus {...tx} />
