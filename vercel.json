@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo 'installs run in buildCommand'",
+  "buildCommand": "cd off-chain && npm ci --no-audit --no-fund && npm run build && cd ../frontend && npm ci --no-audit --no-fund && npm run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/koios/:path*", "destination": "https://preprod.koios.rest/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

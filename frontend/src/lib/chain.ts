@@ -20,7 +20,7 @@ export function provider(): Provider {
   if (!_provider) {
     _provider = bfKey
       ? new BlockfrostProvider(bfKey)
-      : new KoiosProvider(`${window.location.origin}/koios/api/v1`, koiosToken);
+      : new KoiosProvider(`${window.location.origin}/koios/api/v1` as "preprod", koiosToken);
   }
   return _provider;
 }
