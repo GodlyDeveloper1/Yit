@@ -18,9 +18,19 @@ export type Provider = BlockfrostProvider | KoiosProvider;
 let _provider: Provider | null = null;
 export function provider(): Provider {
   if (!_provider) {
-    _provider = bfKey
-      ? new BlockfrostProvider(bfKey)
-      : new KoiosProvider(`${window.location.origin}/koios/api/v1` as "preprod", koiosToken);
+    if (bfKey) {
+      _provider = new BlockfrostProvider(bfKey);
+    } else {
+      const k = new KoiosProvider(`${window.location.origin}/koios/api/v1` as "preprod", koiosToken);
+      // Mesh always sends "Authorization: Bearer <token>"; Koios rejects an
+      // empty token (403), so drop the header on the public tier.
+      if (!koiosToken) {
+        const h = (k as unknown as { _axiosInstance: { defaults: { headers: Record<string, unknown> & { common?: Record<string, unknown> } } } })._axiosInstance.defaults.headers;
+        delete h.Authorization;
+        if (h.common) delete h.common.Authorization;
+      }
+      _provider = k;
+    }
   }
   return _provider;
 }

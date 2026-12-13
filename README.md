@@ -2,6 +2,7 @@
 
 > **Repository:** `Yit` (registered hackathon repo). **Product:** **Recur**.
 > Built for the **Cardano DevX Hackathon** (IOG × AlwaysTrue, December 2026).
+> **Live app (preprod):** https://recur-blond.vercel.app · [live proof](https://recur-blond.vercel.app/proof)
 
 Cardano has no recurring "pull" payment. Every month needs a new manual
 signature, so SaaS billing, salaries, memberships and AI agents paying for tools
